@@ -13,13 +13,13 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 namespace AspNetCoreAuthKit.Common.Extensions
 {
+    /// <summary>Entry point of the library.</summary>
     public static class AuthKitServiceCollectionExtensions
     {
+        /// <summary>Adds the modules selected in <paramref name="configure"/>.</summary>
         public static IServiceCollection AddAuthKit(
             this IServiceCollection services,
             Action<AuthKitOptions> configure)
@@ -55,29 +55,13 @@ namespace AspNetCoreAuthKit.Common.Extensions
                         opt.RefreshTokenExpiry = jwtOpts.RefreshTokenExpiry;
                         opt.Algorithm = jwtOpts.Algorithm;
                         opt.ClockSkew = jwtOpts.ClockSkew;
+                        opt.MapInboundClaims = jwtOpts.MapInboundClaims;
                     })
-                    .Validate(
-                        o => !string.IsNullOrWhiteSpace(o.SecretKey),
-                        "JwtAuthOptions.SecretKey is required and cannot be empty.")
-                    .ValidateOnStart();
+                    .ValidateSecretKeyOnStart();
 
                 services.AddSingleton<IJwtTokenService, JwtTokenService>();
 
-                authBuilder.AddJwtBearer(bearer =>
-                {
-                    bearer.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes(jwtOpts.SecretKey)),
-                        ValidateIssuer = !string.IsNullOrEmpty(jwtOpts.Issuer),
-                        ValidIssuer = jwtOpts.Issuer,
-                        ValidateAudience = !string.IsNullOrEmpty(jwtOpts.Audience),
-                        ValidAudience = jwtOpts.Audience,
-                        ValidateLifetime = true,
-                        ClockSkew = jwtOpts.ClockSkew
-                    };
-                });
+                authBuilder.AddJwtBearer(bearer => JwtSetup.ConfigureBearer(bearer, jwtOpts));
             }
 
             if (options.ApiKeyOptions is not null)
@@ -90,6 +74,7 @@ namespace AspNetCoreAuthKit.Common.Extensions
                     opt.QueryParamName = apiKeyOpts.QueryParamName;
                     opt.ValidKeys = apiKeyOpts.ValidKeys;
                     opt.ValidateKeyAsync = apiKeyOpts.ValidateKeyAsync;
+                    opt.IncludeKeyInClaims = apiKeyOpts.IncludeKeyInClaims;
                 });
 
                 authBuilder.AddScheme<ApiKeyAuthSchemeOptions, ApiKeyAuthHandler>(

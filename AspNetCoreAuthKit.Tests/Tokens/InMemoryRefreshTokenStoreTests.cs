@@ -101,6 +101,34 @@ namespace AspNetCoreAuthKit.Tests.Tokens
             (await _sut.GetAsync("token-1"))!.IsRevoked.Should().BeTrue();
         }
 
+        [Fact]
+        public async Task Save_ShouldRemove_ExpiredEntries()
+        {
+            var store = new InMemoryRefreshTokenStore(cleanupInterval: TimeSpan.Zero);
+            var expired = ValidEntry() with { ExpiresAt = DateTimeOffset.UtcNow.AddSeconds(-1) };
+            await store.SaveAsync("expired-1", expired);
+            await store.SaveAsync("expired-2", expired);
+            await store.SaveAsync("revoked", ValidEntry());
+            await store.RevokeAsync("revoked");
+
+            await store.SaveAsync("valid", ValidEntry());
+
+            store.Count.Should().Be(2);
+            (await store.GetAsync("valid")).Should().NotBeNull();
+            (await store.GetAsync("revoked"))!.IsRevoked.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task Save_ShouldNotScan_BeforeTheCleanupInterval()
+        {
+            var store = new InMemoryRefreshTokenStore(cleanupInterval: TimeSpan.FromHours(1));
+            await store.SaveAsync("expired", ValidEntry() with { ExpiresAt = DateTimeOffset.UtcNow.AddSeconds(-1) });
+
+            await store.SaveAsync("valid", ValidEntry());
+
+            store.Count.Should().Be(2);
+        }
+
         // Implements only the members that existed in 1.0.0.
         private sealed class LegacyStore(InMemoryRefreshTokenStore inner) : IRefreshTokenStore
         {

@@ -204,13 +204,14 @@ public class RedisRefreshTokenStore : IRefreshTokenStore { ... }
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `SecretKey` | `string` | (required) | HMAC signing key — validated at startup |
+| `SecretKey` | `string` | (required) | HMAC signing key, at least 32 bytes for HS256, 48 for HS384, 64 for HS512 — validated at startup |
 | `Issuer` | `string` | `""` | Token issuer |
 | `Audience` | `string` | `""` | Token audience |
 | `AccessTokenExpiry` | `TimeSpan` | `1 hour` | Access token lifetime |
 | `RefreshTokenExpiry` | `TimeSpan` | `7 days` | Refresh token lifetime |
 | `Algorithm` | `string` | `HmacSha256` | Signing algorithm |
 | `ClockSkew` | `TimeSpan` | `30 seconds` | Clock skew tolerance |
+| `MapInboundClaims` | `bool` | `true` | Renames `sub`, `role`, etc. to the `ClaimTypes` names. Set `false` to keep the original names |
 
 ### `ApiKeyOptions`
 
@@ -220,6 +221,7 @@ public class RedisRefreshTokenStore : IRefreshTokenStore { ... }
 | `QueryParamName` | `string?` | `null` | Query param name (disabled by default) |
 | `ValidKeys` | `string[]` | `[]` | Static list of valid keys |
 | `ValidateKeyAsync` | `Func<string, Task<bool>>?` | `null` | Custom async validator (overrides `ValidKeys`) |
+| `IncludeKeyInClaims` | `bool` | `true` | Adds the key to the user as the `apikey` claim. Set `false` to keep it out of claims and logs |
 
 ### `AuthKitAuthorizationOptions`
 

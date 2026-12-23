@@ -36,30 +36,36 @@ Release unica, sul branch `release/1.1.0`.
 
 ### Funzionalità e sicurezza
 
-- [ ] Opzione `MapInboundClaims` in `JwtAuthOptions` (default: comportamento attuale)
-- [ ] Validare all'avvio la lunghezza di `SecretKey` in base all'algoritmo, rifiutando solo le chiavi che oggi falliscono già alla generazione del token
-- [ ] Pulizia periodica dei token scaduti in `InMemoryRefreshTokenStore`
-- [ ] Opzione per non inserire la API key in chiaro nei claim (default: comportamento attuale)
-- [ ] Confronto delle API key a tempo costante con `CryptographicOperations.FixedTimeEquals`
+- [x] Opzione `MapInboundClaims` in `JwtAuthOptions` (default: comportamento attuale)
+- [x] Validare all'avvio la lunghezza di `SecretKey` in base all'algoritmo, rifiutando solo le chiavi che oggi falliscono già alla generazione del token
+- [x] Pulizia periodica dei token scaduti in `InMemoryRefreshTokenStore`
+- [x] Opzione per non inserire la API key in chiaro nei claim (default: comportamento attuale)
+- [x] Confronto delle API key a tempo costante con `CryptographicOperations.FixedTimeEquals`
 
 ### Framework e dipendenze
 
-- [ ] Aggiungere il target `net11.0`, mantenendo `net8.0`, `net9.0` e `net10.0`
-- [ ] `Microsoft.AspNetCore.Authentication.JwtBearer`: una versione per target (8.0.34, 9.0.23, 10.0.16, 11.0.x)
-- [ ] `System.IdentityModel.Tokens.Jwt`: da 8.17.0 a 8.25.0
+- [x] Aggiungere il target `net11.0`, mantenendo `net8.0`, `net9.0` e `net10.0`
+- [x] `Microsoft.AspNetCore.Authentication.JwtBearer`: una versione per target (8.0.34, 9.0.23, 10.0.16, 11.0.x)
+- [x] `System.IdentityModel.Tokens.Jwt`: da 8.17.0 a 8.25.0
+- [x] `Microsoft.IdentityModel.Protocols.OpenIdConnect` allineato alla stessa versione (era 7.1.2)
 - [x] Eseguire i test su tutti i target
-- [ ] Aggiornare i pacchetti di test
-- [ ] Verificare se la licenza di FluentAssertions 8 è adatta (a pagamento per uso commerciale)
+- [x] Aggiornare i pacchetti di test
+- [x] FluentAssertions riportato alla 7.2.2 (Apache 2.0): la 8 è a pagamento per uso commerciale
 
 ### Pacchetto
 
 - [x] Portare la versione a 1.1.0 nel `.csproj`
-- [ ] Ricavare la versione dal tag git
-- [ ] Documentazione XML per IntelliSense
-- [ ] SourceLink e pacchetto dei simboli (`snupkg`)
-- [ ] `EnablePackageValidation` con la 1.0.0 come riferimento
+- [x] Ricavare la versione dal tag git
+- [x] Documentazione XML per IntelliSense
+- [x] SourceLink e pacchetto dei simboli (`snupkg`)
+- [x] `EnablePackageValidation` con la 1.0.0 come riferimento
+
+## 2.0
+
+- [ ] `[RequireClaim("dept", "a,b")]`: valutare di accettare solo il valore letterale
 
 ## A ogni release
 
 - [ ] Aggiornare `CHANGELOG.md` e `README.md`
 - [ ] Test verdi su tutti i target
+- [ ] Dopo la pubblicazione, aggiornare `PackageValidationBaselineVersion`

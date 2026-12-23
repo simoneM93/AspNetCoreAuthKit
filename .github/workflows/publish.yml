@@ -20,18 +20,25 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Restore
         run: dotnet restore
 
       - name: Build
-        run: dotnet build --configuration Release --no-restore
+        run: dotnet build --configuration Release --no-restore -p:Version="${GITHUB_REF_NAME#v}"
 
       - name: Test
         run: dotnet test --configuration Release --no-build
 
       - name: Pack
-        run: dotnet pack --configuration Release --no-build --output ./artifacts
+        run: dotnet pack --configuration Release --no-build --output ./artifacts -p:Version="${GITHUB_REF_NAME#v}"
+
+      - name: Check package content
+        run: |
+          for tfm in net8.0 net9.0 net10.0 net11.0; do
+            unzip -l "artifacts/AspNetCoreAuthKit.${GITHUB_REF_NAME#v}.nupkg" | grep -q "lib/$tfm/AspNetCoreAuthKit.dll"
+          done
 
       - name: Publish to NuGet
         run: dotnet nuget push ./artifacts/*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGET_API_KEY }} --skip-duplicate

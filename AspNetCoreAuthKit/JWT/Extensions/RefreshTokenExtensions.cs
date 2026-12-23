@@ -6,8 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AspNetCoreAuthKit.JWT.Extensions
 {
+    /// <summary>Registration of refresh tokens.</summary>
     public static class RefreshTokenExtensions
     {
+        /// <summary>Adds <see cref="IRefreshTokenService"/> and its store. Requires the JWT module.</summary>
         public static IServiceCollection AddRefreshTokens(
             this IServiceCollection services,
             Action<RefreshTokenStoreOptions>? configure = null)

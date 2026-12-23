@@ -9,11 +9,13 @@ using System.Text;
 
 namespace AspNetCoreAuthKit.JWT
 {
+    /// <summary>Default implementation of <see cref="IJwtTokenService"/>, with a symmetric key.</summary>
     public class JwtTokenService : IJwtTokenService
     {
         private readonly JwtAuthOptions _options;
         private readonly JwtSecurityTokenHandler _handler = new();
 
+        /// <summary>Creates the service.</summary>
         public JwtTokenService(IOptions<JwtAuthOptions> options)
         {
             ArgumentNullException.ThrowIfNull(options);
@@ -22,6 +24,7 @@ namespace AspNetCoreAuthKit.JWT
             _handler.InboundClaimTypeMap.Clear();
         }
 
+        /// <inheritdoc />
         public TokenResult GenerateToken(TokenRequest request)
         {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SecretKey));
@@ -57,6 +60,7 @@ namespace AspNetCoreAuthKit.JWT
             };
         }
 
+        /// <inheritdoc />
         public ClaimsPrincipal? ValidateToken(string token)
         {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SecretKey));
@@ -83,12 +87,14 @@ namespace AspNetCoreAuthKit.JWT
             }
         }
 
+        /// <inheritdoc />
         public string GenerateRefreshToken()
         {
             var bytes = RandomNumberGenerator.GetBytes(64);
             return Convert.ToBase64String(bytes);
         }
 
+        /// <inheritdoc />
         public ClaimsPrincipal? ValidateTokenIgnoreExpiry(string token)
         {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SecretKey));

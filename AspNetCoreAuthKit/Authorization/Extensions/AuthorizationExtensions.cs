@@ -8,8 +8,10 @@ using Microsoft.Extensions.Options;
 
 namespace AspNetCoreAuthKit.Authorization.Extensions
 {
+    /// <summary>Registration of the authorization module.</summary>
     public static class AuthorizationExtensions
     {
+        /// <summary>Adds <see cref="CommonPolicies"/> and support for <see cref="RequireClaimAttribute"/>.</summary>
         public static IServiceCollection AddAuthKitAuthorization(
             this IServiceCollection services,
             Action<AuthKitAuthorizationOptions>? configure = null)

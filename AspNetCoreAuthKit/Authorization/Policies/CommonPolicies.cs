@@ -5,10 +5,14 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace AspNetCoreAuthKit.Authorization.Policies
 {
+    /// <summary>Names of the built-in policies.</summary>
     public static class CommonPolicies
     {
+        /// <summary>Requires the administrator role.</summary>
         public const string AdminOnly = "AuthKit_AdminOnly";
+        /// <summary>Requires any authenticated user.</summary>
         public const string AuthenticatedUser = "AuthKit_AuthenticatedUser";
+        /// <summary>Accepts a JWT or an API key, among the registered schemes.</summary>
         public const string ApiKeyOrJwt = "AuthKit_ApiKeyOrJwt";
 
         internal static void Register(

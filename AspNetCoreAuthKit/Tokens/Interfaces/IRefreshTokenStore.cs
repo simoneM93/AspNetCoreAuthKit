@@ -2,14 +2,19 @@
 
 namespace AspNetCoreAuthKit.Tokens.Interfaces
 {
+    /// <summary>Storage of refresh tokens.</summary>
     public interface IRefreshTokenStore
     {
+        /// <summary>Saves a token.</summary>
         Task SaveAsync(string token, RefreshTokenEntry entry, CancellationToken ct = default);
 
+        /// <summary>Returns a token, or <c>null</c> if it is unknown or expired.</summary>
         Task<RefreshTokenEntry?> GetAsync(string token, CancellationToken ct = default);
 
+        /// <summary>Revokes a token, if it exists.</summary>
         Task RevokeAsync(string token, CancellationToken ct = default);
 
+        /// <summary>Revokes all the tokens of a user.</summary>
         Task RevokeAllAsync(string subject, CancellationToken ct = default);
 
         /// <summary>

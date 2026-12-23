@@ -5,8 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AspNetCoreAuthKit.ApiKey.Extensions
 {
+    /// <summary>Registration of API Key authentication.</summary>
     public static class ApiKeyExtensions
     {
+        /// <summary>Adds API Key authentication and makes it the default scheme.</summary>
         public static IServiceCollection AddApiKeyAuthentication(
             this IServiceCollection services,
             Action<ApiKeyOptions> configure)

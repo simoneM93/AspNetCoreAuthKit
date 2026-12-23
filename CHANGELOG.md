@@ -9,8 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.1.0] - 2026-12-23
+
 ### Added
 - `IRefreshTokenStore.TryConsumeAsync` — revokes a refresh token only if it is still valid. It has a default implementation, so existing custom stores keep compiling and working; override it with an atomic operation to be protected against concurrent reuse
+
+- .NET 11 target. .NET 8, 9 and 10 are still supported
+- `JwtAuthOptions.MapInboundClaims` — set it to `false` to keep the original JWT claim names. Default `true`, as before
+- `ApiKeyOptions.IncludeKeyInClaims` — set it to `false` to keep the API key out of the user claims. Default `true`, as before
+- XML documentation for IntelliSense, SourceLink and symbol package
+
+### Changed
+- `SecretKey` too short for the algorithm (32 bytes for HS256, 48 for HS384, 64 for HS512) is now rejected at startup instead of failing at the first token. `AddSimpleJwtBearer` validates the key at startup too
+- `JwtBearer` now follows the target framework version; `System.IdentityModel.Tokens.Jwt` updated to 8.25.0, with `Microsoft.IdentityModel.Protocols.OpenIdConnect` aligned to the same version
+- Static API keys are compared in constant time
+- `InMemoryRefreshTokenStore` periodically removes expired tokens
 
 ### Fixed
 - `AdminOnly` and `[RequireClaim("role", ...)]` always returned 403 with JWT, because the bearer handler maps `role` to `ClaimTypes.Role`. Policies now accept both the short and the mapped claim type; claim mapping itself is unchanged
@@ -23,7 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `[RequireClaim]` now supports claim types containing `__` and values containing commas. A value such as `"a,b"` still accepts `a` or `b` as in 1.0.0, and now also the literal `a,b`
 
 ### CI
-- Tests run on .NET 8, 9 and 10, on every pull request and before publishing to NuGet
+- Tests run on all target frameworks, on every pull request and before publishing to NuGet
+- The package version comes from the git tag, and the public API is checked against 1.0.0
 
 ---
 
@@ -70,5 +86,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/simoneM93/AspNetCoreAuthKit/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/simoneM93/AspNetCoreAuthKit/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/simoneM93/AspNetCoreAuthKit/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/simoneM93/AspNetCoreAuthKit/releases/tag/v1.0.0

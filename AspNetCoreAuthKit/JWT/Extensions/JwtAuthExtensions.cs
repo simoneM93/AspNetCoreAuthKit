@@ -2,19 +2,20 @@
 using AspNetCoreAuthKit.JWT.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
-
 
 namespace AspNetCoreAuthKit.JWT.Extensions
 {
+    /// <summary>Registration of JWT authentication.</summary>
     public static class JwtAuthExtensions
     {
+        /// <summary>Adds JWT Bearer authentication and <see cref="IJwtTokenService"/>.</summary>
         public static IServiceCollection AddSimpleJwtBearer(
             this IServiceCollection services,
             Action<JwtAuthOptions> configure)
         {
-            services.Configure(configure);
+            services.AddOptions<JwtAuthOptions>()
+                .Configure(configure)
+                .ValidateSecretKeyOnStart();
             services.AddSingleton<IJwtTokenService, JwtTokenService>();
 
             var options = new JwtAuthOptions();
@@ -26,21 +27,7 @@ namespace AspNetCoreAuthKit.JWT.Extensions
                     auth.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                     auth.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
                 })
-                .AddJwtBearer(bearer =>
-                {
-                    bearer.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes(options.SecretKey)),
-                        ValidateIssuer = !string.IsNullOrEmpty(options.Issuer),
-                        ValidIssuer = options.Issuer,
-                        ValidateAudience = !string.IsNullOrEmpty(options.Audience),
-                        ValidAudience = options.Audience,
-                        ValidateLifetime = true,
-                        ClockSkew = options.ClockSkew
-                    };
-                });
+                .AddJwtBearer(bearer => JwtSetup.ConfigureBearer(bearer, options));
 
             return services;
         }
