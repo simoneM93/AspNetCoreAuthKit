@@ -38,7 +38,7 @@ namespace AspNetCoreAuthKit.JWT.Extensions
                         ValidateAudience = !string.IsNullOrEmpty(options.Audience),
                         ValidAudience = options.Audience,
                         ValidateLifetime = true,
-                        ClockSkew = TimeSpan.FromSeconds(30)
+                        ClockSkew = options.ClockSkew
                     };
                 });
 

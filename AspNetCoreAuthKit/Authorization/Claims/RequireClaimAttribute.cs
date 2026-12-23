@@ -12,8 +12,7 @@ namespace AspNetCoreAuthKit.Authorization.Claims
 
         public static string BuildPolicyName(string claimType, string[] allowedValues)
         {
-            var values = string.Join(",", allowedValues.OrderBy(v => v));
-            return $"__AuthKit_Claim__{claimType}__{values}";
+            return ClaimPolicyName.Build(claimType, allowedValues);
         }
     }
 }

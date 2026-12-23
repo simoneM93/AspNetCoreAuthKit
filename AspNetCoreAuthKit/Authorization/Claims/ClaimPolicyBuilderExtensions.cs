@@ -8,6 +8,7 @@ namespace AspNetCoreAuthKit.Authorization.Claims
         /// <summary>
         /// Like <c>RequireClaim</c>, but also accepts the claim type the JWT Bearer handler maps
         /// <paramref name="claimType"/> to (e.g. <c>role</c> becomes <c>ClaimTypes.Role</c>).
+        /// With no <paramref name="allowedValues"/> the claim only has to be present.
         /// </summary>
         internal static AuthorizationPolicyBuilder RequireClaimOrMapped(
             this AuthorizationPolicyBuilder builder,
@@ -21,7 +22,7 @@ namespace AspNetCoreAuthKit.Authorization.Claims
             return builder.RequireAssertion(context => context.User.Claims.Any(c =>
                 (string.Equals(c.Type, claimType, StringComparison.OrdinalIgnoreCase) ||
                  string.Equals(c.Type, mappedType, StringComparison.OrdinalIgnoreCase)) &&
-                allowedValues.Contains(c.Value, StringComparer.Ordinal)));
+                (allowedValues.Length == 0 || allowedValues.Contains(c.Value, StringComparer.Ordinal))));
         }
     }
 }

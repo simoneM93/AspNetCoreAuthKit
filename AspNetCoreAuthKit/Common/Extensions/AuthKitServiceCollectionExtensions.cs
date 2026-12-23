@@ -9,8 +9,10 @@ using AspNetCoreAuthKit.JWT.Models;
 using AspNetCoreAuthKit.Tokens;
 using AspNetCoreAuthKit.Tokens.Interfaces;
 using AspNetCoreAuthKit.Tokens.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -97,9 +99,10 @@ namespace AspNetCoreAuthKit.Common.Extensions
             var authzOpts = options.AuthorizationOptions ?? new AuthKitAuthorizationOptions();
             services.AddSingleton(authzOpts);
             services.AddSingleton<IAuthorizationPolicyProvider, DynamicClaimPolicyProvider>();
-            services.AddAuthorization(authOptions =>
+            services.AddAuthorization();
+            services.AddOptions<AuthorizationOptions>().Configure<IOptions<AuthenticationOptions>>((authOptions, authentication) =>
             {
-                CommonPolicies.Register(authOptions, authzOpts);
+                CommonPolicies.Register(authOptions, authzOpts, authentication.Value);
 
                 if (options.JwtOptions is not null && options.ApiKeyOptions is not null)
                 {

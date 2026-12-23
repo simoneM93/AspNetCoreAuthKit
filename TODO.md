@@ -22,16 +22,17 @@ Release unica, sul branch `release/1.1.0`.
 
 ### Altri bug
 
-- [ ] `AddSimpleJwtBearer`: usare `options.ClockSkew` invece dei 30 secondi fissi
-- [ ] `ApiKeyOrJwt`: includere solo gli schemi registrati (oggi va in eccezione con il solo modulo API Key)
-- [ ] `[RequireClaim("dept")]` senza valori: richiedere solo la presenza del claim (oggi sempre 403)
-- [ ] `RequireClaim`: escape di `,` nei valori e di `__` nel tipo di claim
+- [x] `AddSimpleJwtBearer`: usare `options.ClockSkew` invece dei 30 secondi fissi
+- [x] `ApiKeyOrJwt`: includere solo gli schemi registrati (oggi va in eccezione con il solo modulo API Key)
+- [x] `[RequireClaim("dept")]` senza valori: richiedere solo la presenza del claim (oggi sempre 403)
+- [x] `RequireClaim`: escape di `,` nei valori e di `__` nel tipo di claim
+  - `"a,b"` continua ad accettare anche `a` o `b` per compatibilità; valutare la rimozione nella 2.0
 
 ### CI
 
-- [ ] Eseguire i test in `publish.yml` prima della pubblicazione
-- [ ] Installare nel workflow gli SDK/runtime di tutti i target (oggi solo 9.0.x)
-- [ ] Aggiungere un workflow di build e test per le pull request
+- [x] Eseguire i test in `publish.yml` prima della pubblicazione
+- [x] Installare nel workflow gli SDK/runtime di tutti i target (oggi solo 9.0.x)
+- [x] Aggiungere un workflow di build e test per le pull request
 
 ### Funzionalità e sicurezza
 
@@ -46,7 +47,8 @@ Release unica, sul branch `release/1.1.0`.
 - [ ] Aggiungere il target `net11.0`, mantenendo `net8.0`, `net9.0` e `net10.0`
 - [ ] `Microsoft.AspNetCore.Authentication.JwtBearer`: una versione per target (8.0.34, 9.0.23, 10.0.16, 11.0.x)
 - [ ] `System.IdentityModel.Tokens.Jwt`: da 8.17.0 a 8.25.0
-- [ ] Eseguire i test su tutti i target e aggiornare i pacchetti di test
+- [x] Eseguire i test su tutti i target
+- [ ] Aggiornare i pacchetti di test
 - [ ] Verificare se la licenza di FluentAssertions 8 è adatta (a pagamento per uso commerciale)
 
 ### Pacchetto

@@ -133,6 +133,10 @@ public IActionResult DeleteUser(int id) => Ok();
 // Multiple accepted values (OR logic)
 [RequireClaim("role", "admin", "moderator")]
 public IActionResult BanUser(int id) => Ok();
+
+// No values: the claim only has to be present
+[RequireClaim("department")]
+public IActionResult DepartmentHome() => Ok();
 ```
 
 ---
@@ -190,7 +194,7 @@ public class RedisRefreshTokenStore : IRefreshTokenStore { ... }
 |---|---|
 | `CommonPolicies.AuthenticatedUser` | Any authenticated user |
 | `CommonPolicies.AdminOnly` | Requires admin role claim |
-| `CommonPolicies.ApiKeyOrJwt` | Accepts either scheme |
+| `CommonPolicies.ApiKeyOrJwt` | Accepts either scheme, among the registered ones |
 
 ---
 

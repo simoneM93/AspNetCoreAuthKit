@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The same refresh token could be used more than once by concurrent requests. `InMemoryRefreshTokenStore` now consumes tokens atomically
 - `ValidateTokenIgnoreExpiry` now returns `null` for malformed tokens instead of throwing, so `RefreshAsync` throws `RefreshTokenException` as documented
 - The configured audience was duplicated in the access token at every refresh
+- `AddSimpleJwtBearer` ignored `JwtAuthOptions.ClockSkew` and always used 30 seconds
+- `ApiKeyOrJwt` threw when only one of the two schemes was registered. It now uses the registered ones
+- `[RequireClaim("dept")]` without values always returned 403. It now requires the claim to be present, with any value
+- `[RequireClaim]` now supports claim types containing `__` and values containing commas. A value such as `"a,b"` still accepts `a` or `b` as in 1.0.0, and now also the literal `a,b`
+
+### CI
+- Tests run on .NET 8, 9 and 10, on every pull request and before publishing to NuGet
 
 ---
 

@@ -5,7 +5,6 @@ namespace AspNetCoreAuthKit.Authorization.Claims
 {
     public class DynamicClaimPolicyProvider : IAuthorizationPolicyProvider
     {
-        private const string PolicyPrefix = "__AuthKit_Claim__";
         private readonly DefaultAuthorizationPolicyProvider _fallback;
 
         public DynamicClaimPolicyProvider(IOptions<AuthorizationOptions> options)
@@ -21,15 +20,8 @@ namespace AspNetCoreAuthKit.Authorization.Claims
 
         public Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
         {
-            if (!policyName.StartsWith(PolicyPrefix))
+            if (!ClaimPolicyName.TryParse(policyName, out var claimType, out var allowedValues))
                 return _fallback.GetPolicyAsync(policyName);
-
-            var parts = policyName[PolicyPrefix.Length..].Split("__", 2);
-            if (parts.Length != 2)
-                return _fallback.GetPolicyAsync(policyName);
-
-            var claimType = parts[0];
-            var allowedValues = parts[1].Split(",");
 
             var policy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()

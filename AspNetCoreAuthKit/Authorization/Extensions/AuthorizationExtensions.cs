@@ -1,8 +1,10 @@
 ﻿using AspNetCoreAuthKit.Authorization.Claims;
 using AspNetCoreAuthKit.Authorization.Models;
 using AspNetCoreAuthKit.Authorization.Policies;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace AspNetCoreAuthKit.Authorization.Extensions
 {
@@ -19,10 +21,10 @@ namespace AspNetCoreAuthKit.Authorization.Extensions
             // Registra il provider dinamico per [RequireClaim]
             services.AddSingleton<IAuthorizationPolicyProvider, DynamicClaimPolicyProvider>();
 
-            services.AddAuthorization(authOpts =>
-            {
-                CommonPolicies.Register(authOpts, opts);
-            });
+            services.AddAuthorization();
+            services.AddOptions<AuthorizationOptions>()
+                .Configure<IOptions<AuthenticationOptions>>((authOpts, authentication) =>
+                    CommonPolicies.Register(authOpts, opts, authentication.Value));
 
             return services;
         }
