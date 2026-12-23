@@ -7,12 +7,14 @@ using Microsoft.Extensions.Options;
 
 namespace AspNetCoreAuthKit.Tokens.Services
 {
+    /// <summary>Default implementation of <see cref="IRefreshTokenService"/>, with token rotation.</summary>
     public class RefreshTokenService : IRefreshTokenService
     {
         private readonly IRefreshTokenStore _store;
         private readonly IJwtTokenService _jwtService;
         private readonly JwtAuthOptions _jwtOptions;
 
+        /// <summary>Creates the service.</summary>
         public RefreshTokenService(
             IRefreshTokenStore store,
             IJwtTokenService jwtService,
@@ -27,6 +29,7 @@ namespace AspNetCoreAuthKit.Tokens.Services
             _jwtOptions = jwtOptions.Value;
         }
 
+        /// <inheritdoc />
         public async Task<TokenResult> RefreshAsync(
             string expiredAccessToken,
             string refreshToken,
@@ -47,7 +50,8 @@ namespace AspNetCoreAuthKit.Tokens.Services
             if (subject != entry.Subject)
                 throw new RefreshTokenException("Subject non corrisponde.");
 
-            await _store.RevokeAsync(refreshToken, ct);
+            if (!await _store.TryConsumeAsync(refreshToken, ct))
+                throw new RefreshTokenException("Refresh token revocato.");
 
             var newResult = _jwtService.GenerateToken(new TokenRequest
             {
@@ -57,7 +61,10 @@ namespace AspNetCoreAuthKit.Tokens.Services
                     c.Type != "jti" &&
                     c.Type != "iat" &&
                     c.Type != "exp" &&
-                    c.Type != "nbf")
+                    c.Type != "nbf" &&
+                    // GenerateToken adds the configured issuer and audience again.
+                    !(c.Type == "iss" && c.Value == _jwtOptions.Issuer) &&
+                    !(c.Type == "aud" && c.Value == _jwtOptions.Audience))
             });
 
             await _store.SaveAsync(newResult.RefreshToken, new RefreshTokenEntry
@@ -70,9 +77,11 @@ namespace AspNetCoreAuthKit.Tokens.Services
             return newResult;
         }
 
+        /// <inheritdoc />
         public Task RevokeAsync(string refreshToken, CancellationToken ct = default)
             => _store.RevokeAsync(refreshToken, ct);
 
+        /// <inheritdoc />
         public Task RevokeAllAsync(string subject, CancellationToken ct = default)
             => _store.RevokeAllAsync(subject, ct);
     }

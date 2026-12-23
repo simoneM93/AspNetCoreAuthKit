@@ -3,37 +3,34 @@ using Microsoft.Extensions.Options;
 
 namespace AspNetCoreAuthKit.Authorization.Claims
 {
+    /// <summary>Builds the policies of <see cref="RequireClaimAttribute"/> on demand. Other policies come from the default provider.</summary>
     public class DynamicClaimPolicyProvider : IAuthorizationPolicyProvider
     {
-        private const string PolicyPrefix = "__AuthKit_Claim__";
         private readonly DefaultAuthorizationPolicyProvider _fallback;
 
+        /// <summary>Creates the provider.</summary>
         public DynamicClaimPolicyProvider(IOptions<AuthorizationOptions> options)
         {
             _fallback = new DefaultAuthorizationPolicyProvider(options);
         }
 
+        /// <inheritdoc />
         public Task<AuthorizationPolicy> GetDefaultPolicyAsync()
             => _fallback.GetDefaultPolicyAsync();
 
+        /// <inheritdoc />
         public Task<AuthorizationPolicy?> GetFallbackPolicyAsync()
             => _fallback.GetFallbackPolicyAsync();
 
+        /// <inheritdoc />
         public Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
         {
-            if (!policyName.StartsWith(PolicyPrefix))
+            if (!ClaimPolicyName.TryParse(policyName, out var claimType, out var allowedValues))
                 return _fallback.GetPolicyAsync(policyName);
-
-            var parts = policyName[PolicyPrefix.Length..].Split("__", 2);
-            if (parts.Length != 2)
-                return _fallback.GetPolicyAsync(policyName);
-
-            var claimType = parts[0];
-            var allowedValues = parts[1].Split(",");
 
             var policy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
-                .RequireClaim(claimType, allowedValues)
+                .RequireClaimOrMapped(claimType, allowedValues)
                 .Build();
 
             return Task.FromResult<AuthorizationPolicy?>(policy);

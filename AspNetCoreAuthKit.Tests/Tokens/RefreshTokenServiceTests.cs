@@ -115,5 +115,73 @@ namespace AspNetCoreAuthKit.Tests.Tokens
 
             await act.Should().ThrowAsync<RefreshTokenException>();
         }
+
+        [Fact]
+        public async Task RefreshAsync_ShouldSucceed_OnlyOnce_WhenConcurrent()
+        {
+            const int parallelism = 8;
+
+            for (var round = 0; round < 50; round++)
+            {
+                var (accessToken, refreshToken) = await LoginAsync();
+                using var barrier = new Barrier(parallelism);
+                var successes = 0;
+
+                var threads = Enumerable.Range(0, parallelism).Select(_ => new Thread(() =>
+                {
+                    barrier.SignalAndWait();
+                    try
+                    {
+                        _sut.RefreshAsync(accessToken, refreshToken).GetAwaiter().GetResult();
+                        Interlocked.Increment(ref successes);
+                    }
+                    catch (RefreshTokenException) { }
+                })).ToList();
+
+                threads.ForEach(t => t.Start());
+                threads.ForEach(t => t.Join());
+
+                successes.Should().Be(1);
+            }
+        }
+
+        [Theory]
+        [InlineData("garbage")]
+        [InlineData("a.b.c")]
+        [InlineData("")]
+        public async Task RefreshAsync_ShouldThrow_RefreshTokenException_ForMalformedAccessToken(string accessToken)
+        {
+            var (_, refreshToken) = await LoginAsync();
+
+            var act = async () => await _sut.RefreshAsync(accessToken, refreshToken);
+
+            await act.Should().ThrowAsync<RefreshTokenException>();
+            (await _store.GetAsync(refreshToken))!.IsValid.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task RefreshAsync_ShouldNotDuplicate_IssuerAndAudience()
+        {
+            var login = _jwtService.GenerateToken(new TokenRequest
+            {
+                Subject = "user-123",
+                Claims = [new Claim("aud", "extra-audience")]
+            });
+            await _store.SaveAsync(login.RefreshToken, new RefreshTokenEntry
+            {
+                Subject = "user-123",
+                ExpiresAt = DateTimeOffset.UtcNow.AddDays(7)
+            });
+
+            var result = login;
+            for (var i = 0; i < 3; i++)
+                result = await _sut.RefreshAsync(result.AccessToken, result.RefreshToken);
+
+            var claims = _jwtService.ValidateToken(result.AccessToken)!.Claims.ToList();
+            claims.Where(c => c.Type == "aud").Select(c => c.Value)
+                .Should().BeEquivalentTo("test-audience", "extra-audience");
+            claims.Where(c => c.Type == "iss").Select(c => c.Value)
+                .Should().Equal("test-issuer");
+        }
     }
 }

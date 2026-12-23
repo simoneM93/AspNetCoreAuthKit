@@ -30,7 +30,7 @@ namespace AspNetCoreAuthKit.Tests.ApiKey
                         app.Run(async ctx =>
                         {
                             if (ctx.User.Identity?.IsAuthenticated == true)
-                                await ctx.Response.WriteAsync("OK");
+                                await ctx.Response.WriteAsync(ctx.User.FindFirst("apikey")?.Value ?? "no-key-claim");
                             else
                                 ctx.Response.StatusCode = 401;
                         });
@@ -114,6 +114,54 @@ namespace AspNetCoreAuthKit.Tests.ApiKey
             var response = await client.SendAsync(request);
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        [Theory]
+        [InlineData(null, "second-key")]
+        [InlineData(true, "second-key")]
+        [InlineData(false, "no-key-claim")]
+        public async Task IncludeKeyInClaims_ShouldControl_ApiKeyClaim(bool? include, string expected)
+        {
+            var client = CreateClient(opt =>
+            {
+                opt.ValidKeys = ["first-key", "second-key"];
+                if (include is not null)
+                    opt.IncludeKeyInClaims = include.Value;
+            });
+            var request = new HttpRequestMessage(HttpMethod.Get, "/");
+            request.Headers.Add("X-Api-Key", "second-key");
+
+            var response = await client.SendAsync(request);
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            (await response.Content.ReadAsStringAsync()).Should().Be(expected);
+        }
+
+        [Theory]
+        [InlineData("valid-key")]
+        [InlineData("valid-key-1234")]
+        [InlineData("VALID-KEY-123")]
+        public async Task Request_WithSimilarApiKey_ShouldReturn401(string key)
+        {
+            var client = CreateClient(opt => opt.ValidKeys = [null!, "valid-key-123"]);
+            var request = new HttpRequestMessage(HttpMethod.Get, "/");
+            request.Headers.Add("X-Api-Key", key);
+
+            var response = await client.SendAsync(request);
+
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        }
+
+        [Fact]
+        public async Task Request_WithNullValidKeys_ShouldReturn401()
+        {
+            var client = CreateClient(opt => opt.ValidKeys = null!);
+            var request = new HttpRequestMessage(HttpMethod.Get, "/");
+            request.Headers.Add("X-Api-Key", "any");
+
+            var response = await client.SendAsync(request);
+
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
     }
 }

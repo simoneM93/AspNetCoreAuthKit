@@ -133,6 +133,10 @@ public IActionResult DeleteUser(int id) => Ok();
 // Multiple accepted values (OR logic)
 [RequireClaim("role", "admin", "moderator")]
 public IActionResult BanUser(int id) => Ok();
+
+// No values: the claim only has to be present
+[RequireClaim("department")]
+public IActionResult DepartmentHome() => Ok();
 ```
 
 ---
@@ -157,6 +161,11 @@ public class RedisRefreshTokenStore : IRefreshTokenStore { ... }
     rt.CustomStore = typeof(RedisRefreshTokenStore);
 })
 ```
+
+> **Implement `TryConsumeAsync` atomically.** It must revoke the token and return `true` only if it was still valid.
+> The default implementation keeps existing stores working, but it is not atomic: two concurrent requests could
+> both use the same refresh token. With SQL, for example, use a conditional update and check that one row changed:
+> `UPDATE RefreshTokens SET IsRevoked = 1 WHERE Token = @token AND IsRevoked = 0 AND ExpiresAt > @now`.
 
 ---
 
@@ -185,7 +194,7 @@ public class RedisRefreshTokenStore : IRefreshTokenStore { ... }
 |---|---|
 | `CommonPolicies.AuthenticatedUser` | Any authenticated user |
 | `CommonPolicies.AdminOnly` | Requires admin role claim |
-| `CommonPolicies.ApiKeyOrJwt` | Accepts either scheme |
+| `CommonPolicies.ApiKeyOrJwt` | Accepts either scheme, among the registered ones |
 
 ---
 
@@ -195,13 +204,14 @@ public class RedisRefreshTokenStore : IRefreshTokenStore { ... }
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `SecretKey` | `string` | (required) | HMAC signing key — validated at startup |
+| `SecretKey` | `string` | (required) | HMAC signing key, at least 32 bytes for HS256, 48 for HS384, 64 for HS512 — validated at startup |
 | `Issuer` | `string` | `""` | Token issuer |
 | `Audience` | `string` | `""` | Token audience |
 | `AccessTokenExpiry` | `TimeSpan` | `1 hour` | Access token lifetime |
 | `RefreshTokenExpiry` | `TimeSpan` | `7 days` | Refresh token lifetime |
 | `Algorithm` | `string` | `HmacSha256` | Signing algorithm |
 | `ClockSkew` | `TimeSpan` | `30 seconds` | Clock skew tolerance |
+| `MapInboundClaims` | `bool` | `true` | Renames `sub`, `role`, etc. to the `ClaimTypes` names. Set `false` to keep the original names |
 
 ### `ApiKeyOptions`
 
@@ -211,6 +221,7 @@ public class RedisRefreshTokenStore : IRefreshTokenStore { ... }
 | `QueryParamName` | `string?` | `null` | Query param name (disabled by default) |
 | `ValidKeys` | `string[]` | `[]` | Static list of valid keys |
 | `ValidateKeyAsync` | `Func<string, Task<bool>>?` | `null` | Custom async validator (overrides `ValidKeys`) |
+| `IncludeKeyInClaims` | `bool` | `true` | Adds the key to the user as the `apikey` claim. Set `false` to keep it out of claims and logs |
 
 ### `AuthKitAuthorizationOptions`
 
