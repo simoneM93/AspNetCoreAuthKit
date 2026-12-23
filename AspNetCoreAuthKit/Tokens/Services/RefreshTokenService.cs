@@ -47,7 +47,8 @@ namespace AspNetCoreAuthKit.Tokens.Services
             if (subject != entry.Subject)
                 throw new RefreshTokenException("Subject non corrisponde.");
 
-            await _store.RevokeAsync(refreshToken, ct);
+            if (!await _store.TryConsumeAsync(refreshToken, ct))
+                throw new RefreshTokenException("Refresh token revocato.");
 
             var newResult = _jwtService.GenerateToken(new TokenRequest
             {
@@ -57,7 +58,10 @@ namespace AspNetCoreAuthKit.Tokens.Services
                     c.Type != "jti" &&
                     c.Type != "iat" &&
                     c.Type != "exp" &&
-                    c.Type != "nbf")
+                    c.Type != "nbf" &&
+                    // GenerateToken adds the configured issuer and audience again.
+                    !(c.Type == "iss" && c.Value == _jwtOptions.Issuer) &&
+                    !(c.Type == "aud" && c.Value == _jwtOptions.Audience))
             });
 
             await _store.SaveAsync(newResult.RefreshToken, new RefreshTokenEntry

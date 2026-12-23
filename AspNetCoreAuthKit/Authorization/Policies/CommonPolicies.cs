@@ -1,4 +1,5 @@
-﻿using AspNetCoreAuthKit.Authorization.Models;
+﻿using AspNetCoreAuthKit.Authorization.Claims;
+using AspNetCoreAuthKit.Authorization.Models;
 using Microsoft.AspNetCore.Authorization;
 
 namespace AspNetCoreAuthKit.Authorization.Policies
@@ -16,7 +17,7 @@ namespace AspNetCoreAuthKit.Authorization.Policies
 
             options.AddPolicy(AdminOnly, policy =>
                 policy.RequireAuthenticatedUser()
-                      .RequireClaim(authKitOpts.RoleClaimType, authKitOpts.AdminRoleValue));
+                      .RequireClaimOrMapped(authKitOpts.RoleClaimType, authKitOpts.AdminRoleValue));
 
             options.AddPolicy(ApiKeyOrJwt, policy =>
                 policy

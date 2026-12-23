@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `IRefreshTokenStore.TryConsumeAsync` — revokes a refresh token only if it is still valid. It has a default implementation, so existing custom stores keep compiling and working; override it with an atomic operation to be protected against concurrent reuse
+
+### Fixed
+- `AdminOnly` and `[RequireClaim("role", ...)]` always returned 403 with JWT, because the bearer handler maps `role` to `ClaimTypes.Role`. Policies now accept both the short and the mapped claim type; claim mapping itself is unchanged
+- The same refresh token could be used more than once by concurrent requests. `InMemoryRefreshTokenStore` now consumes tokens atomically
+- `ValidateTokenIgnoreExpiry` now returns `null` for malformed tokens instead of throwing, so `RefreshAsync` throws `RefreshTokenException` as documented
+- The configured audience was duplicated in the access token at every refresh
+
 ---
 
 ## [1.0.0] - 2026-03-27

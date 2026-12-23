@@ -1,4 +1,5 @@
 ﻿using AspNetCoreAuthKit.Tokens;
+using AspNetCoreAuthKit.Tokens.Interfaces;
 using AspNetCoreAuthKit.Tokens.Models;
 using FluentAssertions;
 
@@ -77,6 +78,43 @@ namespace AspNetCoreAuthKit.Tests.Tokens
             t1!.IsRevoked.Should().BeTrue();
             t2!.IsRevoked.Should().BeTrue();
             t3!.IsRevoked.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task TryConsume_ShouldSucceed_OnlyOnce()
+        {
+            await _sut.SaveAsync("token-1", ValidEntry());
+
+            (await _sut.TryConsumeAsync("token-1")).Should().BeTrue();
+            (await _sut.TryConsumeAsync("token-1")).Should().BeFalse();
+            (await _sut.TryConsumeAsync("unknown")).Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task TryConsume_ShouldWork_ForStoresWrittenBefore_1_1()
+        {
+            IRefreshTokenStore store = new LegacyStore(_sut);
+            await store.SaveAsync("token-1", ValidEntry());
+
+            (await store.TryConsumeAsync("token-1")).Should().BeTrue();
+            (await store.TryConsumeAsync("token-1")).Should().BeFalse();
+            (await _sut.GetAsync("token-1"))!.IsRevoked.Should().BeTrue();
+        }
+
+        // Implements only the members that existed in 1.0.0.
+        private sealed class LegacyStore(InMemoryRefreshTokenStore inner) : IRefreshTokenStore
+        {
+            public Task SaveAsync(string token, RefreshTokenEntry entry, CancellationToken ct = default)
+                => inner.SaveAsync(token, entry, ct);
+
+            public Task<RefreshTokenEntry?> GetAsync(string token, CancellationToken ct = default)
+                => inner.GetAsync(token, ct);
+
+            public Task RevokeAsync(string token, CancellationToken ct = default)
+                => inner.RevokeAsync(token, ct);
+
+            public Task RevokeAllAsync(string subject, CancellationToken ct = default)
+                => inner.RevokeAllAsync(subject, ct);
         }
     }
 }

@@ -158,6 +158,11 @@ public class RedisRefreshTokenStore : IRefreshTokenStore { ... }
 })
 ```
 
+> **Implement `TryConsumeAsync` atomically.** It must revoke the token and return `true` only if it was still valid.
+> The default implementation keeps existing stores working, but it is not atomic: two concurrent requests could
+> both use the same refresh token. With SQL, for example, use a conditional update and check that one row changed:
+> `UPDATE RefreshTokens SET IsRevoked = 1 WHERE Token = @token AND IsRevoked = 0 AND ExpiresAt > @now`.
+
 ---
 
 ## 📚 API Reference

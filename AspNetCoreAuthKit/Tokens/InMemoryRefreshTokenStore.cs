@@ -29,9 +29,7 @@ namespace AspNetCoreAuthKit.Tokens
 
         public Task RevokeAsync(string token, CancellationToken ct = default)
         {
-            if (_store.TryGetValue(token, out var entry))
-                _store[token] = entry with { IsRevoked = true };
-
+            TryRevoke(token);
             return Task.CompletedTask;
         }
 
@@ -40,10 +38,28 @@ namespace AspNetCoreAuthKit.Tokens
             foreach (var (key, entry) in _store)
             {
                 if (entry.Subject == subject)
-                    _store[key] = entry with { IsRevoked = true };
+                    TryRevoke(key);
             }
 
             return Task.CompletedTask;
+        }
+
+        public Task<bool> TryConsumeAsync(string token, CancellationToken ct = default)
+            => Task.FromResult(TryRevoke(token));
+
+        // Compare-and-swap: only one concurrent caller can revoke a valid token.
+        private bool TryRevoke(string token)
+        {
+            while (_store.TryGetValue(token, out var entry))
+            {
+                if (!entry.IsValid)
+                    return false;
+
+                if (_store.TryUpdate(token, entry with { IsRevoked = true }, entry))
+                    return true;
+            }
+
+            return false;
         }
     }
 }

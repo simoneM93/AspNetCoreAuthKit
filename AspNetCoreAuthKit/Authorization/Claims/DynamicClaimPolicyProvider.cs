@@ -33,7 +33,7 @@ namespace AspNetCoreAuthKit.Authorization.Claims
 
             var policy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
-                .RequireClaim(claimType, allowedValues)
+                .RequireClaimOrMapped(claimType, allowedValues)
                 .Build();
 
             return Task.FromResult<AuthorizationPolicy?>(policy);
